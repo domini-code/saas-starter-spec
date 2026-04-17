@@ -1,0 +1,76 @@
+name: Core tests
+description: |
+  Base tests every generated project must pass, regardless of the
+  active modules.
+
+setup:
+  - name: Install deps
+    run: pnpm install --frozen-lockfile
+    expect:
+      exit: 0
+
+tests:
+  - name: Typecheck passes
+    run: pnpm typecheck
+    expect:
+      exit: 0
+
+  - name: Lint passes
+    run: pnpm lint
+    expect:
+      exit: 0
+
+  - name: Build passes
+    run: pnpm build
+    expect:
+      exit: 0
+
+  - name: Landing responds 200
+    dev_server: true
+    request:
+      method: GET
+      url: http://localhost:3000/
+    expect:
+      status: 200
+
+  - name: Health endpoint
+    dev_server: true
+    request:
+      method: GET
+      url: http://localhost:3000/api/health
+    expect:
+      status: 200
+      body_json:
+        status: "ok"
+
+  - name: .env.example exists and is non-empty
+    run: test -f .env.example && test -s .env.example
+    expect:
+      exit: 0
+
+  - name: README.md mentions active modules
+    run: test -f README.md && grep -qi "modules" README.md
+    expect:
+      exit: 0
+
+  - name: CLAUDE.md exists
+    run: test -f CLAUDE.md
+    expect:
+      exit: 0
+
+  - name: biome.json exists
+    run: test -f biome.json
+    expect:
+      exit: 0
+
+  - name: Env validation blocks missing vars
+    description: |
+      Running without mandatory env vars must fail before serving.
+      Only runs when some module declares mandatory env vars.
+    setup: mv .env.local .env.local.bak 2>/dev/null || true
+    run: timeout 15 pnpm dev 2>&1 | head -50
+    expect:
+      stdout_contains: "Invalid environment variables"
+    cleanup: mv .env.local.bak .env.local 2>/dev/null || true
+    requires_env: false
+    skip_if: scope.json → no mandatory env vars (no active module requires them)

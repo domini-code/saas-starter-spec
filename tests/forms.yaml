@@ -1,0 +1,41 @@
+name: Forms tests
+description: Only runs when scope.forms has at least one form.
+applies_when: scope.forms.length > 0
+
+tests:
+  - name: Contact form renders (if active)
+    applies_when: scope.forms includes "contact"
+    dev_server: true
+    request:
+      method: GET
+      url: http://localhost:3000/contact
+    expect:
+      status: 200
+      body_contains: ["form", "email"]
+
+  - name: Waitlist form renders (if active)
+    applies_when: scope.forms includes "waitlist"
+    dev_server: true
+    request:
+      method: GET
+      url: http://localhost:3000/waitlist
+    expect:
+      status: 200
+      body_contains: ["form", "email"]
+
+  - name: Server Action validates input with Zod
+    run: grep -l "z.object" src/app/**/actions.ts
+    expect:
+      exit: 0
+
+  - name: Submitting without an email returns a validation error
+    applies_when: scope.forms.length > 0
+    dev_server: true
+    request:
+      method: POST
+      url: http://localhost:3000/api/forms/waitlist
+      body: {}
+    expect:
+      status: [400, 422]
+    requires_env: false
+    skip_if: Server Action is not exposed as an HTTP endpoint

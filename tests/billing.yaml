@@ -1,0 +1,36 @@
+name: Billing tests
+description: Only runs when scope.billing == "stripe".
+applies_when: scope.billing == "stripe"
+
+tests:
+  - name: /pricing page exists and responds 200
+    dev_server: true
+    request:
+      method: GET
+      url: http://localhost:3000/pricing
+    expect:
+      status: 200
+
+  - name: API route /api/stripe/checkout exists
+    run: test -f src/app/api/stripe/checkout/route.ts
+    expect:
+      exit: 0
+
+  - name: API route /api/stripe/webhook exists
+    run: test -f src/app/api/stripe/webhook/route.ts
+    expect:
+      exit: 0
+
+  - name: Webhook validates signature (code includes constructEvent)
+    run: grep -q "constructEvent" src/app/api/stripe/webhook/route.ts
+    expect:
+      exit: 0
+
+  - name: lib/env.ts validates STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET
+    run: grep -E "STRIPE_SECRET_KEY|STRIPE_WEBHOOK_SECRET" src/lib/env.ts
+    expect:
+      exit: 0
+    requires:
+      both_present:
+        - STRIPE_SECRET_KEY
+        - STRIPE_WEBHOOK_SECRET

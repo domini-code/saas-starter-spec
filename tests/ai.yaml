@@ -1,0 +1,35 @@
+name: AI tests
+description: Only runs when scope.ai.enabled == true.
+applies_when: scope.ai.enabled == true
+
+tests:
+  - name: Dep @anthropic-ai/sdk installed
+    run: node -e "require('@anthropic-ai/sdk')"
+    expect:
+      exit: 0
+
+  - name: lib/anthropic.ts exists
+    run: test -f src/lib/anthropic.ts
+    expect:
+      exit: 0
+
+  - name: Client uses cache_control where possible
+    run: grep -q "cache_control" src/lib/anthropic.ts
+    expect:
+      exit: 0
+
+  - name: Streaming endpoint exists
+    run: test -f src/app/api/ai/route.ts || test -f src/app/api/chat/route.ts
+    expect:
+      exit: 0
+
+  - name: Usage tracking logs tokens (if active)
+    applies_when: scope.ai.usageTracking == true
+    run: grep -rE "inputTokens|input_tokens|usage\." src/
+    expect:
+      exit: 0
+
+  - name: lib/env.ts validates ANTHROPIC_API_KEY
+    run: grep -q "ANTHROPIC_API_KEY" src/lib/env.ts
+    expect:
+      exit: 0

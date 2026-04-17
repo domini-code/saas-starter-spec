@@ -1,0 +1,19 @@
+# For contributors of THIS repo (specs only).
+# The generated project has its own .gitignore.
+
+.DS_Store
+*.log
+.env
+.env.local
+node_modules/
+.vscode/
+.idea/
+
+# Local test output
+/test-output/
+scope.json
+
+# Generated projects — not versioned with the specs.
+# The name is chosen by the user during the interview; we just ignore
+# any top-level node_modules.
+/*/node_modules/

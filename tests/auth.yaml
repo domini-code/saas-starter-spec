@@ -1,0 +1,41 @@
+name: Auth tests
+description: Only runs when scope.auth != "none".
+applies_when: scope.auth != "none"
+
+tests:
+  - name: Middleware protects /dashboard
+    dev_server: true
+    request:
+      method: GET
+      url: http://localhost:3000/dashboard
+      follow_redirects: false
+    expect:
+      status: [302, 307]
+      header_matches:
+        Location: "(sign-in|login)"
+
+  - name: Landing is accessible without auth
+    dev_server: true
+    request:
+      method: GET
+      url: http://localhost:3000/
+    expect:
+      status: 200
+
+  - name: Sign-in page exists
+    dev_server: true
+    request:
+      method: GET
+      url: http://localhost:3000/sign-in
+    expect:
+      status: 200
+
+  - name: middleware.ts exists at root or src/
+    run: test -f middleware.ts || test -f src/middleware.ts
+    expect:
+      exit: 0
+
+  - name: lib/env.ts validates auth keys
+    run: grep -E "CLERK_|SUPABASE_" src/lib/env.ts
+    expect:
+      exit: 0
