@@ -1,3 +1,4 @@
+<img width="2400" height="1260" alt="og-saas-starter-spec_40x21" src="https://github.com/user-attachments/assets/edbe5545-e38b-4022-a9f4-d9b5227488ce" />
 # SaaS Starter Spec
 
 A code-less repo. Specs, tests, and modules only. An agent (Claude Code)
